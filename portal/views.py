@@ -138,7 +138,10 @@ def smart_dashboard_router(request):
     return student_dashboard_view(request)
 
 dashboard_view = smart_dashboard_router
-genai.configure(api_key="AQ.Ab8RN6Kq3VnJnC8WTuTQQ_BDJlH8xaOq6ZedXkbxFo20coPqNQ")
+import os
+from dotenv import load_dotenv
+load_dotenv()
+API_KEY = os.getenv('MY_API_KEY')
 model = genai.GenerativeModel("gemini-2.5-flash")
 @csrf_exempt
 def chatbot_response(request):
