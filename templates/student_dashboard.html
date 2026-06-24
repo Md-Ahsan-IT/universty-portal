@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans">
+    <div class="flex h-screen">
+        <div class="w-64 bg-slate-950 p-6 flex flex-col justify-between border-r border-slate-800">
+            <div>
+                <div class="flex items-center gap-3 mb-10">
+                    <i class="fa-solid fa-user-graduate text-3xl text-purple-400"></i>
+                    <span class="text-xl font-bold text-white">STUDENT HUB</span>
+                </div>
+                <nav class="space-y-3">
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 bg-purple-950 text-purple-400 rounded-xl"><i class="fa-solid fa-house"></i> Overview Desk</a>
+                    <a href="/logout/" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-900 rounded-xl transition"><i class="fa-solid fa-sign-out-alt"></i> Exit Session</a>
+                </nav>
+            </div>
+            <div class="text-xs text-slate-500 border-t border-slate-800 pt-3">
+                ID: <span class="text-purple-400 font-mono font-bold">BAI-26S-621</span>
+            </div>
+        </div>
+
+        <div class="flex-1 p-10 overflow-y-auto">
+            <h1 class="text-3xl font-bold text-white mb-2">Welcome Back, {{ request.user.first_name|default:request.user.username }}</h1>
+            <p class="text-slate-400 mb-8">Track: <span class="text-cyan-400 font-bold">Artificial Intelligence (SMIU)</span></p>
+
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                    <div class="p-4 rounded-xl text-sm font-bold text-white {% if 'success' in message.tags %}bg-emerald-600{% else %}bg-purple-600{% endif %}">
+                        <i class="fa-solid fa-bell mr-2"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm text-slate-400 uppercase font-bold mb-2">Attendance Log</h3>
+                    <div class="text-3xl font-black text-white">100% Total</div>
+                </div>
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm text-slate-400 uppercase font-bold mb-2">Letter Grade</h3>
+                    <div class="text-3xl font-black text-cyan-400">GPA: {{ gpa }}</div>
+                </div>
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm text-slate-400 uppercase font-bold mb-2">Server Sync</h3>
+                    <div class="text-xl font-bold text-emerald-400 mt-2">Active Stream</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                    <h2 class="text-xl font-bold text-white mb-4">Course Enrollment Desk</h2>
+                    
+                    <h5 class="text-xs text-cyan-400 font-bold uppercase tracking-wider mb-2">Available to Register:</h5>
+                    <ul class="space-y-2 mb-6">
+                        {% for course in available_courses %}
+                        <li class="flex justify-between items-center bg-slate-900 p-3 rounded-xl border border-slate-800/60">
+                            <span class="text-sm text-slate-200"><strong class="text-purple-400 font-mono">{{ course.code }}</strong> - {{ course.title }}</span>
+                            <form method="POST" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="register_course">
+                                <input type="hidden" name="course_code" value="{{ course.code }}">
+                                <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg transition">Register</button>
+                            </form>
+                        </li>
+                        {% empty %}
+                        <p class="text-xs text-slate-500 italic">No more courses available.</p>
+                        {% endfor %}
+                    </ul>
+
+                    <h5 class="text-xs text-red-400 font-bold uppercase tracking-wider mb-2">Your Registered Courses:</h5>
+                    <ul class="space-y-2">
+                        {% for course in registered_courses %}
+                        <li class="flex justify-between items-center bg-slate-900 p-3 rounded-xl border border-slate-800/60">
+                            <span class="text-sm text-slate-200"><strong class="text-purple-400 font-mono">{{ course.code }}</strong> - {{ course.title }}</span>
+                            <form method="POST" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="drop_course">
+                                <input type="hidden" name="course_code" value="{{ course.code }}">
+                                <button type="submit" class="bg-red-500/20 hover:bg-red-500 hover:text-white text-red-400 text-xs font-bold px-3 py-1.5 rounded-lg transition border border-red-500/30">Drop</button>
+                            </form>
+                        </li>
+                        {% empty %}
+                        <p class="text-xs text-slate-500 italic">No courses registered yet.</p>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                    <h2 class="text-xl font-bold text-white mb-4">Support Helpdesk</h2>
+                    <form method="POST" class="space-y-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="submit_ticket">
+                        <input type="text" name="subject" placeholder="Application Subject" required class="w-full p-2.5 text-sm bg-slate-900 border border-slate-800 rounded-xl text-white">
+                        <textarea name="message" placeholder="Explain your query..." required class="w-full p-2.5 text-sm h-20 bg-slate-900 border border-slate-800 rounded-xl text-white resize-none"></textarea>
+                        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 rounded-xl transition text-sm">Submit Ticket</button>
+                    </form>
+                    
+                    <div class="mt-4 max-h-32 overflow-y-auto space-y-2">
+                        <h5 class="text-xs text-slate-400 uppercase font-bold">Your Submitted Applications:</h5>
+                        {% for ticket in tickets %}
+                        <div class="text-xs bg-slate-900 p-2.5 rounded-lg border border-slate-800 flex justify-between items-center">
+                            <span class="text-slate-300">📌 {{ ticket.subject }}</span>
+                            <span class="text-amber-400 font-bold uppercase text-[10px] bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">Pending</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-xs text-slate-600 italic">No tickets submitted yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include 'chatbot.html' %}
+</body>
+</html>

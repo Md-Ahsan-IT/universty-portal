@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans">
+    <div class="flex min-h-screen">
+        <div class="w-64 bg-slate-950 p-6 flex flex-col justify-between border-r border-slate-800">
+            <div>
+                <div class="flex items-center gap-3 mb-10">
+                    <i class="fa-solid fa-shield-halved text-3xl text-cyan-400"></i>
+                    <span class="text-xl font-bold text-white">ADMIN ENGINE</span>
+                </div>
+                <nav class="space-y-3">
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 bg-cyan-950 text-cyan-400 rounded-xl"><i class="fa-solid fa-sliders"></i> Control Panel</a>
+                    <a href="/logout/" class="flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-slate-900 rounded-xl transition"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="flex-1 p-10 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-white">System Operations Panel</h1>
+                    <p class="text-slate-400">Manage courses, students, attendance, and grades</p>
+                </div>
+            </div>
+
+            {% if error %}
+            <div class="bg-red-950/40 border border-red-900 text-red-400 p-4 rounded-xl mb-6 flex items-center gap-3">
+                <i class="fa-solid fa-circle-xmark text-xl"></i> <span>{{ error }}</span>
+            </div>
+            {% endif %}
+            {% if success %}
+            <div class="bg-emerald-950/40 border border-emerald-900 text-emerald-400 p-4 rounded-xl mb-6 flex items-center gap-3">
+                <i class="fa-solid fa-circle-check text-xl"></i> <span>{{ success }}</span>
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                    <h3 class="text-md font-bold text-cyan-400 mb-3"><i class="fa-solid fa-plus mr-2"></i> New Course</h3>
+                    <form method="POST"> {% csrf_token %}
+                        <input type="hidden" name="action" value="add_course">
+                        <input type="text" name="title" placeholder="Course Title" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-2 outline-none" required>
+                        <input type="text" name="code" placeholder="Course Code (AI-101)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-2 outline-none" required>
+                        <input type="number" name="credits" placeholder="Credits" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-3 outline-none" required>
+                        <button type="submit" class="w-full bg-cyan-500 text-slate-950 text-xs font-bold py-2 rounded-xl hover:bg-cyan-600 transition">Add Course</button>
+                    </form>
+                </div>
+
+                <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                    <h3 class="text-md font-bold text-red-400 mb-3"><i class="fa-solid fa-trash mr-2"></i> Remove Student</h3>
+                    <form method="POST"> {% csrf_token %}
+                        <input type="hidden" name="action" value="remove_student">
+                        <input type="text" name="student_id" placeholder="Student ID (BAI-26S-621)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-3 outline-none" required>
+                        <button type="submit" class="w-full bg-red-500 text-white text-xs font-bold py-2 rounded-xl hover:bg-red-600 transition">Purge Student</button>
+                    </form>
+                </div>
+
+                <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                    <h3 class="text-md font-bold text-purple-400 mb-3"><i class="fa-solid fa-clipboard-user mr-2"></i> Attendance Log</h3>
+                    <form method="POST"> {% csrf_token %}
+                        <input type="hidden" name="action" value="mark_attendance">
+                        <input type="text" name="student_id" placeholder="Student ID" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-2 outline-none" required>
+                        <input type="number" name="percentage" placeholder="Attendance % (e.g. 90)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-3 outline-none" required>
+                        <button type="submit" class="w-full bg-purple-500 text-white text-xs font-bold py-2 rounded-xl hover:bg-purple-600 transition">Update Log</button>
+                    </form>
+                </div>
+
+                <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                    <h3 class="text-md font-bold text-amber-400 mb-3"><i class="fa-solid fa-marker mr-2"></i> Record CGPA</h3>
+                    <form method="POST"> {% csrf_token %}
+                        <input type="hidden" name="action" value="update_grade">
+                        <input type="text" name="student_id" placeholder="Student ID" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-2 outline-none" required>
+                        <input type="text" name="grade" placeholder="Grade (A, B, C, etc.)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-3 outline-none" required>
+                        <button type="submit" class="w-full bg-amber-500 text-slate-950 text-xs font-bold py-2 rounded-xl hover:bg-amber-600 transition">Update GPA</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 rounded-2xl border border-slate-800 p-6">
+                <h2 class="text-xl font-bold text-white mb-4"><i class="fa-solid fa-users text-cyan-400 mr-2"></i> System Registered Students Ledger</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400 text-sm uppercase">
+                                <th class="pb-3">Student ID</th>
+                                <th class="pb-3">Full Name</th>
+                                <th class="pb-3">Username</th>
+                                <th class="pb-3">Role Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-slate-300 divide-y divide-slate-900">
+                            {% for student in all_students %}
+                            <tr class="hover:bg-slate-900/50 transition">
+                                <td class="py-4 font-mono text-cyan-400 font-bold">{{ student.student_id }}</td>
+                                <td class="py-4 text-white font-medium">{{ student.user.first_name }}</td>
+                                <td class="py-4 text-slate-400">{{ student.user.username }}</td>
+                                <td class="py-4"><span class="px-2 py-1 bg-slate-800 text-xs rounded border border-slate-700 text-slate-400">{{ student.role }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="py-6 text-center text-slate-500">No active students registered in database.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% include 'chatbot.html' %}
+</body>
+</html>

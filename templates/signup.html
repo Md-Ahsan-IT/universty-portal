@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-white flex items-center justify-center h-screen">
+    <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 w-96 shadow-2xl">
+        <div class="flex flex-col items-center mb-6">
+            <i class="fa-solid fa-user-plus text-4xl text-cyan-400 mb-2"></i>
+            <h2 class="text-2xl font-bold">Portal Registration</h2>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-sm text-slate-400 mb-1">Username</label>
+                <input type="text" name="username" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 focus:border-cyan-500 outline-none" required>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm text-slate-400 mb-1">First Name</label>
+                <input type="text" name="first_name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 focus:border-cyan-500 outline-none" required>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm text-slate-400 mb-1">Role Type</label>
+                <select name="role" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 focus:border-cyan-500 outline-none text-white">
+                    <option value="Admin">University Administrator (Admin)</option>
+                    <option value="Student">Enrolled Student</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm text-slate-400 mb-1">Password</label>
+                <input type="password" name="password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 focus:border-cyan-500 outline-none" required>
+            </div>
+            <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold py-2 rounded-xl transition mb-4">Register User</button>
+        </form>
+        <p class="text-sm text-slate-400 text-center">Existing account? <a href="/" class="text-cyan-400 hover:underline">Log In</a></p>
+    </div>
+</body>
+</html>
